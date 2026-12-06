@@ -44,12 +44,12 @@ void main() {
   float t = time * 0.22;
   float drift = (pointer.x - 0.5) * 0.06;
 
-  float rightFade = smoothstep(0.28, 0.72, uv.x);
-  float centerDark = 1.0 - smoothstep(0.0, 0.88, distance(uv, vec2(0.18, 0.48)));
+  float rightFade = smoothstep(0.0, 0.4, uv.x);
+  float centerDark = 1.0 - smoothstep(0.0, 0.6, distance(uv, vec2(0.18, 0.48)));
 
-  float r1 = ribbon(vec2(uv.x + drift, uv.y), 0.03, 0.0065, t + 0.9);
-  float r2 = ribbon(vec2(uv.x - drift * 0.7, uv.y), -0.23, 0.0085, t + 3.25);
-  float r3 = ribbon(vec2(uv.x + drift * 0.4, uv.y), 0.25, 0.014, t + 1.85);
+  float r1 = ribbon(vec2(uv.x + drift, uv.y), 0.03, 0.0032, t + 0.9);
+  float r2 = ribbon(vec2(uv.x - drift * 0.7, uv.y), -0.23, 0.0042, t + 3.25);
+  float r3 = ribbon(vec2(uv.x + drift * 0.4, uv.y), 0.25, 0.007, t + 1.85);
 
   float glow = r1 * 1.14 + r2 * 1.05 + r3 * 0.48;
 

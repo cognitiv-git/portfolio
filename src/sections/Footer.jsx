@@ -21,6 +21,7 @@ function Footer() {
             <img src={logoWhite} alt="" width="456" height="435" className="hidden h-5 w-auto dark:block" />
             cognitiv
           </p>
+          <p className="mt-3 text-base">Got an idea? Let&rsquo;s build it.</p>
           <div className="mt-4">
             <SocialBadges />
           </div>
