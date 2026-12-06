@@ -56,16 +56,16 @@ function ProjectVideo({ title, src, poster, playing, load, vertical, sound, soun
         // Centered between the bottom of a 9:16 video and the bottom edge of
         // the phone. In shares of the phone's width, that's 18 of black below
         // the video plus 3.7 of frame below the screen.
-        <div className="absolute inset-x-0 bottom-[7.15cqw] flex h-0 items-center justify-center">
+        <div className="absolute inset-x-0 bottom-[8.5cqw] md:bottom-[7.15cqw] flex h-0 items-center justify-center">
           <Button
             isIconOnly
             variant="primary"
             aria-label={soundOn ? 'Mute' : 'Turn sound on'}
             onPress={onToggleSound}
-            className="size-[max(20px,13cqw)] min-h-0 min-w-0 shrink-0 p-0 rounded-full after:absolute after:-inset-2 after:content-['']"
+            className="size-[max(16px,10cqw)] md:size-[max(20px,13cqw)] min-h-0 min-w-0 shrink-0 p-0 rounded-full after:absolute after:-inset-2 after:content-['']"
           >
             {/* The icon font sets its own size, so ours has to be inline. */}
-            <span aria-hidden="true" className="material-symbols-outlined text-white" style={{ fontSize: 'max(13px, 7.5cqw)' }}>
+            <span aria-hidden="true" className="material-symbols-outlined text-white [--icon:max(11px,6cqw)] md:[--icon:max(13px,7.5cqw)]" style={{ fontSize: 'var(--icon)' }}>
               {soundOn ? 'volume_up' : 'volume_off'}
             </span>
           </Button>
