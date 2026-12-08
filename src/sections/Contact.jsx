@@ -48,7 +48,6 @@ function Contact() {
   const [phone, setPhone] = useState('')
   const [phoneInvalid, setPhoneInvalid] = useState(false)
   const [resets, setResets] = useState(0) // remounts the phone field, to reset its country
-  const [budget, setBudget] = useState('')
   const [service, setService] = useState(null)
 
   // Also runs on form.reset(), which can't clear these by itself.
@@ -57,7 +56,6 @@ function Contact() {
     setPhone('')
     setPhoneInvalid(false)
     setResets((count) => count + 1)
-    setBudget('')
     setService(null)
   }
 
@@ -157,10 +155,6 @@ function Contact() {
                   <Input placeholder="Acme Studio" variant="secondary" />
                 </TextField>
                 <SearchSelect label="Service" placeholder="Choose a service" options={SERVICES} isRequired name="service" formValue="key" onSelectionChange={setService} />
-                <TextField name="budget" inputMode="numeric" maxLength={12} value={budget} onChange={(value) => setBudget(value.replace(/[^0-9]/g, ''))}>
-                  <Label>Budget in USD (optional)</Label>
-                  <Input placeholder="1500" variant="secondary" />
-                </TextField>
                 {service === 'Other' && (
                   <TextField isRequired className="sm:col-span-2" name="other_service" maxLength={200} validate={atLeast(2, 'Description')}>
                     <Label>Describe what you need</Label>
@@ -189,7 +183,7 @@ function Contact() {
               </Fieldset.Actions>
 
               {/* Always on the page, so screen readers hear it change. */}
-              <p role="status" className="text-sm font-semibold empty:-mt-6">
+              <p role="status" className="text-sm font-normal empty:-mt-6">
                 {status === 'sent' && 'Thanks, your message has been sent. We’ll get back to you soon.'}
                 {status === 'failed' && 'Sorry, your message couldn’t be sent. Please try again.'}
               </p>
