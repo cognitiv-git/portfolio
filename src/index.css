@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The open and close animations of the dropdowns. */
+@import "tw-animate-css";
 @import "./graphite.css";
 /*
  * HeroUI, for its Button and form fields only. The full "@heroui/styles" import
@@ -17,6 +19,10 @@
 @import "@heroui/styles/components/textarea.css" layer(components);
 @import "@heroui/styles/components/description.css" layer(components);
 @import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
+@import "@heroui/styles/components/combo-box.css" layer(components);
+@import "@heroui/styles/components/list-box.css" layer(components);
+@import "@heroui/styles/components/list-box-item.css" layer(components);
 
 /* dark: utilities follow the .dark class on <html>, not only the OS setting. */
 /*
@@ -37,6 +43,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The page scrolls inside its own scroll area (App.jsx), never the window. Without
+   this, an opening dropdown can add a window scrollbar and push the page left. */
+html {
+  overflow: hidden;
+}
+
 :root {
   color-scheme: light;
 }
@@ -45,13 +57,13 @@
   color-scheme: dark;
 }
 
-/* The contact form's button and focus outline: black in light mode, and in dark
-   mode the teal from the Our Work backdrop. In place of the theme's blue. */
+/* The contact form's accent: black in light mode, and in dark mode the teal from
+   the Our Work backdrop. Outlines are the Send button's blue in both. */
 .contact-card {
   --accent: #000000;
   --accent-hover: #2b2b2b;
   --accent-foreground: #ffffff;
-  --focus: var(--accent);
+  --focus: #2563eb;
 }
 
 .dark .contact-card {
@@ -60,10 +72,95 @@
   --accent-foreground: #000000;
 }
 
+/* The contact form's fields share one thin outline on hover and focus, and the
+   dropdown arrows take its color. !important beats each library's thicker ring. */
+.contact-card :is(.input, .textarea):is(:hover, :focus):not([aria-invalid="true"], [data-invalid="true"]),
+.contact-card .PhoneInput:is(:hover, :focus-within):not(:has([aria-invalid="true"])) {
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--focus) !important;
+}
+
+/* The flag and the number are outlined together, never one at a time. */
+.contact-card .PhoneInput :is([data-slot="input"], [data-slot="combobox-trigger"]) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* The open dropdown lists have no outline and no blue: the highlighted row is
+   a soft fill, and the tick takes the text color. !important beats the card's
+   border in light mode and each library's ring. */
+.contact-card:is(.combo-box__popover, [data-slot="combobox-content"]) {
+  border: 0 !important;
+  /* A deep shadow lifts the list off the form behind it. */
+  box-shadow:
+    0 2px 8px rgb(92 71 30 / 0.16),
+    0 18px 40px -8px rgb(92 71 30 / 0.4) !important;
+}
+
+/* Shadows barely show on dark, so the list is also a shade lighter there. */
+.dark .contact-card:is(.combo-box__popover, [data-slot="combobox-content"]) {
+  background-color: #27272a;
+  --default: #3f3f46;
+  box-shadow: 0 18px 40px -8px rgb(0 0 0 / 0.8) !important;
+}
+
+.contact-card [data-slot="combobox-item"][data-highlighted] {
+  background-color: var(--default);
+  color: inherit;
+}
+
+.contact-card .list-box-item[data-focus-visible="true"] {
+  outline: none !important;
+  background-color: var(--default);
+}
+
+.contact-card .combo-box__input-group:is(:hover, :focus-within) .combo-box__trigger,
+.contact-card [data-slot="combobox-trigger"]:is(:hover, :focus-visible, [data-popup-open]) > svg {
+  color: var(--focus);
+  opacity: 1;
+}
+
+/* Keeps fields their own color after the browser fills them in. Its light blue
+   can't be overridden, only put off, so the change to it is made to take hours. */
+.contact-card :is(input, textarea):autofill {
+  -webkit-text-fill-color: var(--field-foreground);
+  caret-color: var(--field-foreground);
+  transition: background-color 0s 100000s !important;
+}
+
+/* The dropdown lists close at once, with no fade out. */
+.contact-card.combo-box__popover[data-exiting="true"],
+.contact-card[data-slot="combobox-content"][data-closed] {
+  display: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The dropdown arrows lift a little on hover. */
+.contact-card :is(.combo-box__trigger svg, [data-slot="combobox-trigger"] > svg) {
+  transition:
+    translate 0.2s ease,
+    color 0.2s ease;
+}
+
+.contact-card .combo-box__input-group:hover .combo-box__trigger svg,
+.contact-card [data-slot="combobox-trigger"]:hover > svg {
+  translate: 0 -2px;
+}
+
+.contact-card .send-button {
+  --button-bg: #2563eb;
+  --button-bg-hover: #1d4ed8;
+  --button-bg-pressed: #1e40af;
+  --button-fg: #ffffff;
+}
+
 /* The contact form's card in light mode: warm tones that sit well on the beige,
    in place of the theme's white and gray. */
 :root:not(.dark) .contact-card {
   --surface: #faf6ea;
+  /* The dropdown lists, which the theme colours apart from the card. */
+  --overlay: var(--surface);
   --default: #efe7d4;
   --default-hover: #e9dfc8;
   border: 1px solid #e4d8bd;
@@ -81,6 +178,13 @@
 
 @theme inline {
   --color-border: var(--border);
+  /* Names the shadcn phone input uses, pointed at the HeroUI theme. */
+  --color-input: var(--border);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--surface-foreground);
+  --color-muted-foreground: var(--muted);
+  --color-ring: var(--focus);
+  --color-destructive: var(--danger);
 }
 
 /*

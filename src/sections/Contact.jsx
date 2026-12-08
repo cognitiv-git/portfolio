@@ -1,5 +1,7 @@
-import { Button, Description, FieldError, Fieldset, Form, Input, Label, Surface, TextArea, TextField } from '@heroui/react'
+import { Button, ComboBox, Description, FieldError, Fieldset, Form, Input, Label, ListBox, Surface, TextArea, TextField } from '@heroui/react'
 import { useState } from 'react'
+import { getCountries, isPossiblePhoneNumber } from 'react-phone-number-input'
+import { PhoneInput } from '@/components/reui/phone-input'
 import Section from '../components/Section'
 
 // Web3Forms emails each submission to the address the key was made for. The key
@@ -7,17 +9,65 @@ import Section from '../components/Section'
 // VITE_WEB3FORMS_KEY=your-access-key
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY
 
-const SERVICES = ['UI/UX Design', 'Marketing & PR', 'Other']
+const SERVICES = ['UI/UX Design', 'Marketing & PR', 'Other'].map((name) => ({ id: name, name }))
+
+// The visitor's country, going by the browser's language, such as en-PK.
+const region = navigator.language.split('-').pop()
+const DEFAULT_COUNTRY = getCountries().includes(region) ? region : 'US'
+
+// A dropdown that can be searched by typing.
+function SearchSelect({ label, placeholder, options, ...props }) {
+  return (
+    <ComboBox fullWidth defaultItems={options} {...props}>
+      <Label>{label}</Label>
+      <ComboBox.InputGroup>
+        <Input placeholder={placeholder} variant="secondary" />
+        <ComboBox.Trigger />
+      </ComboBox.InputGroup>
+      {/* Always below the field, never flipped above it. */}
+      <ComboBox.Popover className="contact-card" placement="bottom" shouldFlip={false}>
+        <ListBox>
+          {(option) => (
+            <ListBox.Item id={option.id} textValue={option.name}>
+              {option.name}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          )}
+        </ListBox>
+      </ComboBox.Popover>
+      <FieldError />
+    </ComboBox>
+  )
+}
 
 // Spaces alone don't count toward a field's length.
 const atLeast = (length, name) => (value) => (value.trim().length < length ? `${name} must be at least ${length} characters` : null)
 
 function Contact() {
   const [status, setStatus] = useState('idle') // idle, sending, sent or failed
+  const [phone, setPhone] = useState('')
+  const [phoneInvalid, setPhoneInvalid] = useState(false)
+  const [resets, setResets] = useState(0) // remounts the phone field, to reset its country
+  const [budget, setBudget] = useState('')
+  const [service, setService] = useState(null)
+
+  // Also runs on form.reset(), which can't clear these by itself.
+  const handleReset = () => {
+    setStatus('idle')
+    setPhone('')
+    setPhoneInvalid(false)
+    setResets((count) => count + 1)
+    setBudget('')
+    setService(null)
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (status === 'sending') return
+    if (phone && !isPossiblePhoneNumber(phone)) {
+      setPhoneInvalid(true)
+      return
+    }
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
     setStatus('sending')
@@ -54,7 +104,12 @@ function Contact() {
         </h2>
         <p className="mt-1 text-center text-base sm:mt-2 sm:text-lg">Tell us about your project.</p>
         <Surface className="contact-card mt-5 w-full rounded-2xl p-4 sm:mt-10 sm:rounded-3xl sm:p-8">
-          <Form onSubmit={handleSubmit} onReset={() => setStatus('idle')}>
+          <Form
+            onSubmit={handleSubmit}
+            onReset={handleReset}
+            // Typing a new message turns "Sent" back into "Send".
+            onInput={() => status === 'sent' && setStatus('idle')}
+          >
             <Fieldset className="w-full">
               <Fieldset.Legend className="w-full text-center text-base sm:text-lg">Enter your details</Fieldset.Legend>
               <Fieldset.Group className="mt-4 grid gap-2.5 space-y-0! sm:mt-8 sm:gap-4 sm:grid-cols-2">
@@ -68,34 +123,51 @@ function Contact() {
                   <Input placeholder="john@example.com" variant="secondary" />
                   <FieldError />
                 </TextField>
-                <TextField name="phone" type="tel" autoComplete="tel" maxLength={40}>
-                  <Label>Phone or WhatsApp</Label>
-                  <Input placeholder="Optional" variant="secondary" />
-                </TextField>
-                <TextField name="company" autoComplete="organization" maxLength={150}>
-                  <Label>Company or brand</Label>
-                  <Input placeholder="Optional" variant="secondary" />
-                </TextField>
-                {/* A plain dropdown, dressed like the inputs. */}
-                <div className="textfield" data-required="true">
-                  <label className="label" htmlFor="contact-service">
-                    Service
+                <div className="textfield">
+                  <label className="label" htmlFor="contact-phone">
+                    Phone Number (optional)
                   </label>
-                  <select id="contact-service" className="input input--secondary h-9" name="service" defaultValue="" required>
-                    <option value="" disabled>
-                      Choose a service
-                    </option>
-                    {SERVICES.map((service) => (
-                      <option key={service} value={service} className="bg-surface text-surface-foreground">
-                        {service}
-                      </option>
-                    ))}
-                  </select>
+                  <PhoneInput
+                    key={resets}
+                    id="contact-phone"
+                    variant="lg"
+                    placeholder="Enter phone number"
+                    defaultCountry={DEFAULT_COUNTRY}
+                    autoComplete="tel"
+                    maxLength={40}
+                    value={phone}
+                    onChange={(value) => {
+                      setPhone(value)
+                      setPhoneInvalid(false)
+                    }}
+                    aria-invalid={phoneInvalid || undefined}
+                    className="w-full rounded-lg *:data-[slot=input]:rounded-e-lg [&_[data-slot=combobox-trigger]]:h-9 [&_[data-slot=combobox-trigger]]:border-0 [&_[data-slot=combobox-trigger]]:bg-default *:data-[slot=input]:border-0 *:data-[slot=input]:bg-default"
+                    popupClassName="contact-card"
+                  />
+                  {/* The number with its country code, such as +923001234567. */}
+                  <input type="hidden" name="phone" value={phone} />
+                  {phoneInvalid && (
+                    <p role="alert" className="text-xs text-danger">
+                      Enter a valid phone number
+                    </p>
+                  )}
                 </div>
-                <TextField name="budget" maxLength={100}>
-                  <Label>Budget</Label>
-                  <Input placeholder="Optional" variant="secondary" />
+                <TextField name="company" autoComplete="organization" maxLength={150}>
+                  <Label>Company or brand (optional)</Label>
+                  <Input placeholder="Acme Studio" variant="secondary" />
                 </TextField>
+                <SearchSelect label="Service" placeholder="Choose a service" options={SERVICES} isRequired name="service" formValue="key" onSelectionChange={setService} />
+                <TextField name="budget" inputMode="numeric" maxLength={12} value={budget} onChange={(value) => setBudget(value.replace(/[^0-9]/g, ''))}>
+                  <Label>Budget in USD (optional)</Label>
+                  <Input placeholder="1500" variant="secondary" />
+                </TextField>
+                {service === 'Other' && (
+                  <TextField isRequired className="sm:col-span-2" name="other_service" maxLength={200} validate={atLeast(2, 'Description')}>
+                    <Label>Describe what you need</Label>
+                    <Input placeholder="The service you're looking for" variant="secondary" />
+                    <FieldError />
+                  </TextField>
+                )}
                 <TextField isRequired className="sm:col-span-2" name="message" maxLength={3000} validate={atLeast(10, 'Project details')}>
                   <Label>Project details</Label>
                   <TextArea className="min-h-20 resize-y sm:min-h-32" placeholder="Tell us what you need..." variant="secondary" />
@@ -108,8 +180,8 @@ function Contact() {
               <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
               <Fieldset.Actions>
-                <Button type="submit" isPending={status === 'sending'}>
-                  {status === 'sending' ? 'Sending…' : 'Send'}
+                <Button type="submit" className="send-button" isPending={status === 'sending'}>
+                  {status === 'sending' ? 'Sending…' : status === 'sent' ? 'Sent' : 'Send'}
                 </Button>
                 <Button type="reset" variant="tertiary" isDisabled={status === 'sending'}>
                   Clear
