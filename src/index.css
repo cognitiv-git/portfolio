@@ -123,8 +123,8 @@ html {
 /* Keeps fields their own color after the browser fills them in. Its light blue
    can't be overridden, only put off, so the change to it is made to take hours. */
 .contact-card :is(input, textarea):autofill {
-  -webkit-text-fill-color: var(--field-foreground);
-  caret-color: var(--field-foreground);
+  -webkit-text-fill-color: var(--field-foreground, var(--foreground));
+  caret-color: var(--field-foreground, var(--foreground));
   transition: background-color 0s 100000s !important;
 }
 
@@ -305,4 +305,77 @@ body {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/*
+ * The contact form's cards, stacked straight: the one in front, the next peeking
+ * out below it, the previous above it, and the rest out of sight. They drop in from above with a
+ * little overshoot, one after the other, when the form first scrolls into view.
+ */
+.deck-card {
+  transition:
+    transform 0.75s cubic-bezier(0.34, 1.45, 0.64, 1),
+    opacity 0.5s ease,
+    filter 0.5s ease;
+  transition-delay: 0ms;
+}
+
+.card-deck:not([data-settled]) .deck-card {
+  transition-delay: var(--delay);
+}
+
+.deck-card[data-position="front"] {
+  z-index: 30;
+}
+
+/* The front card is lifted by a deep shadow, the ones behind are dimmed. */
+.deck-card[data-position="front"] > .contact-card {
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 0.12),
+    0 28px 60px -12px rgb(0 0 0 / 0.5);
+}
+
+.deck-card:is([data-position="left"], [data-position="right"]) {
+  filter: brightness(0.9) saturate(0.9);
+}
+
+.dark .deck-card:is([data-position="left"], [data-position="right"]) {
+  filter: brightness(0.6);
+}
+
+/* Dark mode: near-black cards with a hairline edge, like the Our Work cards. */
+.dark .deck-card > .contact-card {
+  --surface: #0b0b0d;
+  --default: #1c1c20;
+  --default-hover: #25252a;
+  background-color: #0b0b0d;
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.deck-card[data-position="right"] {
+  z-index: 20;
+  transform: translateY(22px) scale(0.94);
+}
+
+.deck-card[data-position="left"] {
+  z-index: 10;
+  transform: translateY(-22px) scale(0.94);
+}
+
+.deck-card[data-position="hidden"] {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6%) scale(0.92);
+}
+
+.card-deck:not([data-appeared]) .deck-card {
+  opacity: 0;
+  transform: translateY(-70px) scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    transition-duration: 0.01s;
+  }
 }
