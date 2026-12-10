@@ -2,7 +2,6 @@ import { Button, FieldError, Form, Input, Label, Surface, TextField } from '@her
 import { useEffect, useRef, useState } from 'react'
 import { getCountries, isPossiblePhoneNumber } from 'react-phone-number-input'
 import { PhoneInput } from '@/components/reui/phone-input'
-import Section from '../components/Section'
 
 // Web3Forms emails each submission to the address the key was made for. The key
 // is meant to be public. Set it in .env.local, and in the host's settings:
@@ -83,6 +82,13 @@ function Contact() {
     const timer = setTimeout(() => setSettled(true), 1400)
     return () => clearTimeout(timer)
   }, [appeared])
+
+  // The thank-you message goes away after a few seconds.
+  useEffect(() => {
+    if (status !== 'sent') return
+    const timer = setTimeout(() => setStatus('idle'), 5000)
+    return () => clearTimeout(timer)
+  }, [status])
 
   // Also runs on form.reset(), which can't clear these by itself.
   const handleReset = () => {
@@ -165,14 +171,14 @@ function Contact() {
     name: (
       <TextField isRequired name="name" autoComplete="name" maxLength={100} validate={atLeast(2, 'Name')}>
         <Label className="sr-only">Name</Label>
-        <Input placeholder="John Doe" variant="secondary" />
+        <Input className="h-9 text-sm" placeholder="John Doe" variant="secondary" />
         <FieldError />
       </TextField>
     ),
     email: (
       <TextField isRequired name="email" type="email" autoComplete="email" maxLength={200}>
         <Label className="sr-only">Email</Label>
-        <Input placeholder="john@example.com" variant="secondary" />
+        <Input className="h-9 text-sm" placeholder="john@example.com" variant="secondary" />
         <FieldError />
       </TextField>
     ),
@@ -210,12 +216,12 @@ function Contact() {
   }
 
   return (
-    <Section id="contact" aria-labelledby="contact-title" className="min-h-0! pt-8! pb-16! md:pt-20! md:pb-32!">
-      <div className="relative z-10 flex w-full max-w-2xl flex-col items-center">
+    <section id="contact" aria-labelledby="contact-title" className="relative z-10 flex w-full flex-col items-center">
+      <div className="flex w-full max-w-2xl flex-col items-center">
         <h2 id="contact-title" className="mask-b-from-45% mask-b-to-120% text-center text-[min(130px,11vw)] leading-tight font-bold tracking-[-0.04em] whitespace-nowrap">
           Let&rsquo;s Talk
         </h2>
-        <p className="mt-1 text-center text-base sm:mt-2 sm:text-lg">Tell us about your project.</p>
+        <p className="mt-1 text-center text-base font-semibold sm:mt-2 sm:text-lg">Tell us about your project.</p>
         <Form
           ref={formRef}
           className="w-full"
@@ -304,13 +310,13 @@ function Contact() {
           <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
           {/* Always on the page, so screen readers hear it change. */}
-          <p role="status" className="mt-4 text-center text-sm font-normal empty:hidden">
+          <p role="status" className="mt-4 text-center text-sm font-semibold empty:hidden">
             {status === 'sent' && 'Thanks, your message has been sent. We’ll get back to you soon.'}
             {status === 'failed' && 'Sorry, your message couldn’t be sent. Please try again.'}
           </p>
         </Form>
       </div>
-    </Section>
+    </section>
   )
 }
 
